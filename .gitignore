@@ -1,0 +1,11 @@
+**
+
+!.git*
+!README*
+
+!Containerfile
+
+!rootfs/
+!rootfs/entrypoint.d/
+!rootfs/entrypoint.d/*
+!rootfs/entrypoint.sh

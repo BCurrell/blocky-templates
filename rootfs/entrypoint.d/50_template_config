@@ -1,0 +1,31 @@
+#!/bin/sh
+
+# Check if the blocky config envvar is set
+if [ -z "${BLOCKY_CONFIG_FILE+x}" ]
+then
+	# Not set, do nothing and exit
+	echo "blocky config envvar is not set, not templating anything" >&2
+	exit 0
+# Check if the blocky config envvar is a directory
+elif [ ! -d "${BLOCKY_CONFIG_FILE}" ]
+then
+	# Not a directory, do nothing and exit
+	echo "blocky config envvar is not a directory, not templating anything" >&2
+	exit 0
+fi
+
+# Check for a blocky config template envvar, and if not set, default to the config envvar
+DIR_TEMPLATE="${BLOCKY_CONFIG_TEMPLATES:-${BLOCKY_CONFIG_FILE}}"
+
+# Loop over any .template files in the template directory, as T
+for T in "${DIR_TEMPLATE}"/*.template
+do
+	# Check that the template is a file, skip it if not
+	[ -f "${T}" ] || continue
+
+	# Get the output file name, no directory, remove .template
+	O="$(basename "${T%.template}")"
+
+	# Run envsubst against the template, write the file to the config directory
+	envsubst < "${T}" > "${BLOCKY_CONFIG_FILE}/${O}"
+done
